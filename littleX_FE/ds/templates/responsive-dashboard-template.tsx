@@ -29,21 +29,19 @@ const ResponsiveDashboardTemplate = (
       {/* Mobile navigation bar - only visible on small screens */}
       {mobileNavBar}
 
-      <div className="min-h-screen flex max-w-[1366px] mx-auto">
+      <div className="min-h-screen flex max-w-[1280px] mx-auto">
         {/* Left sidebar - hidden on mobile */}
-        <aside
-          className={`${sidebarWidth} hidden md:block border-x border-border bg-sidebar-background`}
-        >
+        <aside className={`${sidebarWidth} hidden md:block border-r border-border`}>
           {leftSidebar}
         </aside>
 
         {/* Main content - adjusted for mobile */}
-        <main className="flex-1 pb-16 md:pb-0">{main}</main>
+        <main className="flex-1 pb-16 md:pb-0 border-r border-border min-h-screen">
+          {main}
+        </main>
 
         {/* Right sidebar - hidden on mobile/tablet */}
-        <aside
-          className={`${sidebarWidth} hidden lg:block border-x border-border bg-sidebar-background`}
-        >
+        <aside className={`${sidebarWidth} hidden lg:block`}>
           {rightSidebar}
         </aside>
       </div>

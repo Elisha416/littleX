@@ -17,6 +17,12 @@ export const TweetApi = {
         embedding: tweet?.embedding ?? [],
         likes: Array.isArray(tweet?.likes) ? tweet.likes : [],
         comments: Array.isArray(tweet?.comments) ? tweet.comments : [],
+        created_at: tweet?.created_at,
+        hashtags: tweet?.hashtags || [],
+        sentiment: tweet?.sentiment || "neutral",
+        sentiment_confidence: tweet?.sentiment_confidence || 0,
+        emotions: tweet?.emotions || [],
+        virality_score: tweet?.virality_score || 0,
       } as TweetNode;
     }) as TweetNode[];
   },
@@ -36,6 +42,12 @@ export const TweetApi = {
         embedding: tweet?.embedding ?? [],
         likes: Array.isArray(tweet?.likes) ? tweet.likes : [],
         comments: Array.isArray(tweet?.comments) ? tweet.comments : [],
+        created_at: tweet?.created_at,
+        hashtags: tweet?.hashtags || [],
+        sentiment: tweet?.sentiment || "neutral",
+        sentiment_confidence: tweet?.sentiment_confidence || 0,
+        emotions: tweet?.emotions || [],
+        virality_score: tweet?.virality_score || 0,
       } as TweetNode;
     }) as TweetNode[];
 
@@ -57,6 +69,11 @@ export const TweetApi = {
       likes: [],
       username: "",
       created_at: tweet?.context?.created_at || "",
+      hashtags: tweet?.context?.hashtags || [],
+      sentiment: tweet?.context?.sentiment || "neutral",
+      sentiment_confidence: tweet?.context?.sentiment_confidence || 0,
+      emotions: tweet?.context?.emotions || [],
+      virality_score: tweet?.context?.virality_score || 0,
     };
 
     return tweetData;

@@ -14,6 +14,8 @@ import { Textarea } from "@/ds/atoms/textarea";
 
 import { useTweetForm } from "@/modules/tweet/hooks/useCreateTweet";
 import { Loader2, Smile, PaperclipIcon, SendHorizonalIcon } from "lucide-react";
+import { AIComposeHelper } from "@/ds/molecules/ai-compose-helper";
+import { EngagementPredictor } from "@/ds/molecules/engagement-predictor";
 
 interface TweetFormProps {
   onSuccess?: () => void;
@@ -55,18 +57,32 @@ export function TweetForm({ onSuccess }: TweetFormProps) {
                 </FormItem>
               )}
             />
+            
+            {/* Engagement Prediction */}
+            <EngagementPredictor 
+              content={form.watch("content")}
+              followerCount={0}
+            />
 
             {/* Action buttons row */}
             <div className="flex items-center justify-between">
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                className="h-10 w-10 -ml-9 rounded-full p-0 text-muted-foreground hover:text-foreground"
-                onClick={toggleEmojiPicker}
-              >
-                <Smile size={20} />
-              </Button>
+              <div className="flex items-center gap-2">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="h-10 w-10 -ml-9 rounded-full p-0 text-muted-foreground hover:text-foreground"
+                  onClick={toggleEmojiPicker}
+                >
+                  <Smile size={20} />
+                </Button>
+                
+                {/* AI Content Suggestions */}
+                <AIComposeHelper
+                  onSuggestionSelect={(suggestion) => form.setValue("content", suggestion)}
+                  context="general"
+                />
+              </div>
 
               {/* Post button */}
               <Button

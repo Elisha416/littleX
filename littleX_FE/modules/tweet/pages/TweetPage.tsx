@@ -33,6 +33,20 @@ const TweetPage = () => {
     searchResult,
     userTweets,
   } = useDashboard();
+
+  // Listen for search events from trending topics
+  React.useEffect(() => {
+    const handleSearchTopic = (event: CustomEvent) => {
+      if (event.detail) {
+        handleSearch(event.detail);
+      }
+    };
+
+    window.addEventListener('search-topic', handleSearchTopic as EventListener);
+    return () => {
+      window.removeEventListener('search-topic', handleSearchTopic as EventListener);
+    };
+  }, [handleSearch]);
   // If profile not set up, show dialog
   if (profile?.user?.username === "") {
     return (

@@ -5,7 +5,7 @@ import * as z from "zod";
 import { TweetNode } from "@/nodes/tweet-node";
 import { useTweets } from ".";
 import { useAppDispatch } from "@/store/useStore";
-import { createTweetAction, updateTweetAction } from "../actions";
+import { createTweetAction, updateTweetAction, fetchTweetsAction } from "../actions";
 
 interface UseTweetFormProps {
   onSuccess?: () => void;
@@ -35,14 +35,16 @@ export function useTweetForm({
 
   const onSubmit = async (values: Pick<TweetNode, "content">) => {
     if (mode === "edit" && tweetId) {
-      dispatch(
+      await dispatch(
         updateTweetAction({
           id: tweetId,
           content: values.content,
         })
       );
     } else {
-      dispatch(createTweetAction(values.content));
+      await dispatch(createTweetAction(values.content));
+      // Refresh the feed to show the new tweet
+      await dispatch(fetchTweetsAction());
     }
     form.reset();
     if (onSuccess) onSuccess();

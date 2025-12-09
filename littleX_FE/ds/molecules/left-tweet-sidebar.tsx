@@ -6,24 +6,26 @@ import React, {
   RefAttributes,
   useState,
 } from "react";
-import { Search, LogOutIcon, LucideProps, CircleIcon } from "lucide-react";
-import { Baumans } from "next/font/google";
+import {
+  Search,
+  LogOutIcon,
+  LucideProps,
+  Home,
+  Bell,
+  Mail,
+  Bookmark,
+  Users,
+  User,
+  MoreHorizontal,
+  Settings,
+  Feather,
+} from "lucide-react";
 import { cn } from "@/_core/utils";
 import AppLogo from "../atoms/app-logo";
 import { Avatar, AvatarFallback, AvatarImage } from "../atoms/avatar";
 import { Button } from "../atoms/button";
-import { Input } from "../atoms/input";
-import { useAppDispatch } from "@/store/useStore";
-import { searchTweetsAction } from "@/modules/tweet";
 import useAppNavigation from "@/_core/hooks/useAppNavigation";
-import { Bird, Home, Settings } from "lucide-react";
 import { NavMenu } from "@/_core/hooks/useDashboard";
-
-const banumas = Baumans({
-  weight: "400",
-  subsets: ["latin"],
-  style: "normal",
-});
 
 interface LeftTweetSidebarProps {
   userData: {
@@ -32,7 +34,7 @@ interface LeftTweetSidebarProps {
   };
   navMenu: NavMenu[];
   logout: () => void;
-  currentRoute?: string; // Add current route to determine active state
+  currentRoute?: string;
 }
 
 const LeftTweetSidebar = ({
@@ -41,134 +43,127 @@ const LeftTweetSidebar = ({
   logout,
   currentRoute = "",
 }: LeftTweetSidebarProps) => {
-  const dispatch = useAppDispatch();
   const navigation = useAppNavigation();
-  const [searchQuery, setSearchQuery] = useState("");
 
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (searchQuery.trim()) {
-      dispatch(searchTweetsAction(searchQuery));
-      navigation.navigate("/?tab=search");
-    }
-  };
-
-  // Better navigation handler
   const handleNavigation = (route: string) => {
     navigation.navigate(route);
   };
 
-  const navIcon: Record<
-    NavMenu["name"],
-    ForwardRefExoticComponent<
-      Omit<LucideProps, "ref"> & RefAttributes<SVGSVGElement>
-    >
-  > = {
-    Home: Home,
-    "My Tweets": Bird,
-    Settings: Settings,
-  };
+  // X-style navigation items
+  const xNavItems = [
+    { name: "Home", icon: Home, route: "/?tab=home" },
+    { name: "Explore", icon: Search, route: "/?tab=search" },
+    { name: "Notifications", icon: Bell, route: "/notifications" },
+    { name: "Messages", icon: Mail, route: "/messages" },
+    { name: "Bookmarks", icon: Bookmark, route: "/bookmarks" },
+    { name: "Communities", icon: Users, route: "/communities" },
+    { name: "Profile", icon: User, route: "/?tab=profile" },
+    { name: "More", icon: MoreHorizontal, route: "/more" },
+  ];
 
   return (
-    <div className="w-full h-screen flex flex-col">
-      {/* Header */}
-      <div className="p-4">
-        <div className="flex items-center space-x-2">
-          <AppLogo width={32} height={32} />
-          <span
-            className={cn(
-              "font-bold text-[28px] text-sidebar-foreground mt-1",
-              banumas.className
-            )}
-          >
-            LITTLE X
-          </span>
-        </div>
-      </div>
-
-      {/* Search */}
-      <div className="p-4">
-        <div className="relative">
-          <form onSubmit={handleSearch}>
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
-            <Input
-              type="text"
-              placeholder="Search Tweets"
-              className="w-full pl-10 pr-4 py-2 border border-input rounded-lg bg-background focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:border-transparent text-sm text-foreground placeholder:text-muted-foreground"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
-          </form>
-        </div>
+    <div className="w-full h-screen flex flex-col px-2">
+      {/* Logo */}
+      <div className="p-3 mb-1">
+        <button
+          onClick={() => handleNavigation("/")}
+          className="w-12 h-12 flex items-center justify-center rounded-full hover:bg-accent transition-colors"
+        >
+          <AppLogo width={28} height={28} />
+        </button>
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 px-4">
+      <nav className="flex-1">
         <ul className="space-y-1">
-          {navMenu.map((menu) => {
-            const isActive = currentRoute === menu.route || menu.isActive;
-            const IconComponent = navIcon[menu.name] || (() => <CircleIcon />);
+          {xNavItems.map((item) => {
+            const isActive =
+              currentRoute === item.route ||
+              (item.route === "/?tab=home" && currentRoute === "/");
+            const IconComponent = item.icon;
+
             return (
-              <li key={menu.id}>
+              <li key={item.name}>
                 <button
-                  onClick={() => handleNavigation(menu.route)}
+                  onClick={() => handleNavigation(item.route)}
                   className={cn(
-                    "w-full flex items-center justify-between px-3 py-2 text-sidebar-foreground rounded-lg hover:bg-sidebar-accent hover:text-sidebar-accent-foreground group transition-colors",
-                    isActive &&
-                      "bg-sidebar-accent text-sidebar-accent-foreground"
+                    "w-full flex items-center gap-5 px-4 py-3 text-xl rounded-full hover:bg-accent transition-colors group",
+                    isActive && "font-bold"
                   )}
                 >
-                  <div className="flex items-center space-x-3">
-                    <span
-                      className={cn(
-                        "w-5 h-5 text-muted-foreground group-hover:text-sidebar-accent-foreground transition-colors",
-                        isActive && "text-sidebar-accent-foreground"
-                      )}
-                    >
-                      <IconComponent />
-                    </span>
-                    <span className="text-sm font-medium">{menu.name}</span>
-                  </div>
-                  {menu.count !== undefined && menu.count > 0 && (
-                    <span className="bg-muted text-muted-foreground text-xs px-2 py-1 rounded-full">
-                      {menu.count}
-                    </span>
-                  )}
+                  <IconComponent
+                    className={cn(
+                      "w-7 h-7",
+                      isActive ? "stroke-[2.5]" : "stroke-[2]"
+                    )}
+                  />
+                  <span className="hidden xl:inline">{item.name}</span>
                 </button>
               </li>
             );
           })}
         </ul>
+
+        {/* Tweet Button */}
+        <div className="mt-4 px-2">
+          <Button
+            onClick={() => {
+              // Focus on tweet compose
+              const composeElement = document.querySelector(
+                'textarea[placeholder*="What"]'
+              );
+              if (composeElement) {
+                (composeElement as HTMLElement).focus();
+              }
+            }}
+            className="w-full h-12 rounded-full text-base font-bold hidden xl:flex"
+            size="lg"
+          >
+            Post
+          </Button>
+          {/* Icon only for smaller screens */}
+          <Button
+            onClick={() => {
+              const composeElement = document.querySelector(
+                'textarea[placeholder*="What"]'
+              );
+              if (composeElement) {
+                (composeElement as HTMLElement).focus();
+              }
+            }}
+            className="w-12 h-12 rounded-full xl:hidden flex items-center justify-center p-0"
+            size="icon"
+          >
+            <Feather className="w-6 h-6" />
+          </Button>
+        </div>
       </nav>
 
       {/* User Profile */}
-      <div className="p-4 border-t border-sidebar-border">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-x-2">
-            <div className="p-1 rounded-full bg-gradient-to-tr from-blue-600 to-blue-900">
-              <Avatar className="size-10">
-                <AvatarImage
-                  src={`https://i.pravatar.cc/150?u=${userData?.username}`}
-                  alt="User Avatar"
-                />
-                <AvatarFallback>
-                  {userData?.username.slice(0, 1)}
-                </AvatarFallback>
-              </Avatar>
-            </div>
-            <div>
-              <p className="text-sm font-medium text-sidebar-foreground max-w-[160px]  truncate overflow-hidden text-ellipsis">
-                {userData?.username.toUpperCase()}
+      <div className="p-3 mb-4">
+        <button
+          onClick={() => handleNavigation("/?tab=profile")}
+          className="w-full flex items-center gap-3 p-3 rounded-full hover:bg-accent transition-colors"
+        >
+          <Avatar className="w-10 h-10">
+            <AvatarImage
+              src={`https://i.pravatar.cc/150?u=${userData?.username}`}
+              alt="User Avatar"
+            />
+            <AvatarFallback>{userData?.username.slice(0, 1)}</AvatarFallback>
+          </Avatar>
+          <div className="hidden xl:flex flex-1 items-center justify-between">
+            <div className="flex flex-col items-start">
+              <p className="text-sm font-bold leading-tight">
+                {userData?.username}
               </p>
-              <p className="text-xs text-muted-foreground max-w-[130px] truncate overflow-hidden text-ellipsis">
-                {userData.email}
+              <p className="text-sm text-muted-foreground leading-tight">
+                @{userData?.username.toLowerCase()}
               </p>
             </div>
+            <MoreHorizontal className="w-5 h-5" />
           </div>
-          <Button variant="ghost" className="px-3" onClick={logout}>
-            <LogOutIcon className="size-4 text-muted-foreground cursor-pointer" />
-          </Button>
-        </div>
+        </button>
       </div>
     </div>
   );

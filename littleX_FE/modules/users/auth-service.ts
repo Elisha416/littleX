@@ -17,24 +17,56 @@ interface AuthResponse {
 
 export const AuthService = {
   login: async (credentials: LoginCredentials): Promise<AuthResponse> => {
-    const response = await public_api.post("/user/login", credentials);
+    try {
+      const response = await public_api.post("/user/login", credentials);
 
-    if (response.data.token) {
-      localStorageUtil.setItem(APP_KEYS.TOKEN, response.data.token);
-      localStorageUtil.setItem(APP_KEYS.USER, response.data.user);
+      if (response.data.token) {
+        localStorageUtil.setItem(APP_KEYS.TOKEN, response.data.token);
+        localStorageUtil.setItem(APP_KEYS.USER, response.data.user);
+      }
+
+      return response.data.user;
+    } catch (error: any) {
+      // Provide user-friendly error messages
+      if (error.response?.status === 400) {
+        throw new Error("Invalid email or password. Please try again.");
+      } else if (error.response?.status === 401) {
+        throw new Error("Invalid credentials. Please check your email and password.");
+      } else if (error.response?.status === 404) {
+        throw new Error("Account not found. Please sign up first.");
+      } else if (error.response?.status === 500) {
+        throw new Error("Server error. Please try again later.");
+      } else if (error.message === "Network Error") {
+        throw new Error("Cannot connect to server. Please check if the backend is running.");
+      } else {
+        throw new Error(error.response?.data?.message || "Login failed. Please try again.");
+      }
     }
-
-    return response.data.user;
   },
 
   register: async (data: RegisterData): Promise<AuthResponse> => {
-    const response = await public_api.post("/user/register", data);
+    try {
+      const response = await public_api.post("/user/register", data);
 
-    if (response.data.token) {
-      localStorageUtil.setItem(APP_KEYS.TOKEN, response.data.token);
+      if (response.data.token) {
+        localStorageUtil.setItem(APP_KEYS.TOKEN, response.data.token);
+      }
+
+      return response.data;
+    } catch (error: any) {
+      // Provide user-friendly error messages
+      if (error.response?.status === 400) {
+        throw new Error("This email is already registered. Please sign in instead.");
+      } else if (error.response?.status === 422) {
+        throw new Error("Invalid email or password format. Please check your input.");
+      } else if (error.response?.status === 500) {
+        throw new Error("Server error. Please try again later.");
+      } else if (error.message === "Network Error") {
+        throw new Error("Cannot connect to server. Please check if the backend is running.");
+      } else {
+        throw new Error(error.response?.data?.message || "Registration failed. Please try again.");
+      }
     }
-
-    return response.data;
   },
 
   logout: async (): Promise<void> => {

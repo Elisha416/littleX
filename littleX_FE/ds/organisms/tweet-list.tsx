@@ -38,6 +38,12 @@ const TweetList = ({
             comments={feed.comments}
             likes={feed.likes}
             profile={profile}
+            created_at={feed.created_at}
+            hashtags={feed.hashtags}
+            sentiment={feed.sentiment}
+            sentiment_confidence={feed.sentiment_confidence}
+            emotions={feed.emotions}
+            virality_score={feed.virality_score}
           />
         ))}
       </div>

@@ -9,3 +9,4 @@ numpy
 # sentence_transformers
 python-dotenv
 requests
+google-generativeai

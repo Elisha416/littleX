@@ -106,6 +106,11 @@ const MainFeed = ({
                   likes={tweet.likes}
                   created_at={tweet.created_at}
                   profile={profile}
+                  hashtags={tweet.hashtags}
+                  sentiment={tweet.sentiment}
+                  sentiment_confidence={tweet.sentiment_confidence}
+                  emotions={tweet.emotions}
+                  virality_score={tweet.virality_score}
                 />
               ))
             ) : (
