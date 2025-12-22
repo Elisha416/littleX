@@ -45,7 +45,7 @@ const SettingsPage = () => {
       <ResponsiveDashboardTemplate
         // Mobile components
         mobileNavBar={
-          <MobileNavBar userData={userData} onSearchSubmit={handleSearch} />
+          <MobileNavBar userData={userData} onSearchSubmit={handleSearch} logout={logout} />
         }
         mobileBottomNav={<MobileBottomNav />}
         mobileRightSidebar={
@@ -66,7 +66,7 @@ const SettingsPage = () => {
             currentRoute={`/?tab=${currentTab}`}
           />
         }
-        main={<SettingMain />}
+        main={<SettingMain logout={logout} />}
         rightSidebar={
           <RightTweetSidebar
             userData={userData}

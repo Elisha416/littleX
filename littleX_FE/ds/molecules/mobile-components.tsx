@@ -8,6 +8,7 @@ import {
   Settings,
   SunIcon,
   MoonIcon,
+  LogOutIcon,
 } from "lucide-react";
 import { cn } from "@/_core/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "../atoms/avatar";
@@ -36,9 +37,11 @@ const banumas = Baumans({
 export const MobileNavBar = ({
   userData,
   onSearchSubmit,
+  logout,
 }: {
   userData: { username: string; email: string };
   onSearchSubmit: (query: string) => void;
+  logout?: () => void;
 }) => {
   const [searchQuery, setSearchQuery] = useState("");
   const [showSearch, setShowSearch] = useState(false);
@@ -102,7 +105,7 @@ export const MobileNavBar = ({
             >
               <Search className="w-4 h-4" />
             </Button>
-            <MobileLeftSidebar userData={userData} />
+            <MobileLeftSidebar userData={userData} logout={logout} />
           </>
         )}
       </div>
@@ -113,8 +116,10 @@ export const MobileNavBar = ({
 // Mobile Left Sidebar as a Sheet component
 export const MobileLeftSidebar = ({
   userData,
+  logout,
 }: {
   userData: { username: string; email: string };
+  logout?: () => void;
 }) => {
   const navigation = useAppNavigation();
 
@@ -127,12 +132,18 @@ export const MobileLeftSidebar = ({
     },
     {
       id: 2,
+      name: "Explore",
+      icon: <Search className="w-5 h-5" />,
+      route: "/explore",
+    },
+    {
+      id: 3,
       name: "My Tweets",
       icon: <Bird className="w-5 h-5" />,
       route: "/?tab=profile",
     },
     {
-      id: 3,
+      id: 4,
       name: "Settings",
       icon: <Settings className="w-5 h-5" />,
       route: "/settings",
@@ -199,6 +210,19 @@ export const MobileLeftSidebar = ({
                   </button>
                 </li>
               ))}
+              {logout && (
+                <li>
+                  <button
+                    onClick={logout}
+                    className="w-full flex items-center justify-between px-3 py-3 text-red-600 rounded-lg hover:bg-red-50 hover:text-red-700 group transition-colors"
+                  >
+                    <div className="flex items-center space-x-3">
+                      <LogOutIcon className="w-5 h-5" />
+                      <span className="text-sm font-medium">Log out</span>
+                    </div>
+                  </button>
+                </li>
+              )}
             </ul>
           </nav>
         </div>
@@ -221,6 +245,15 @@ export const MobileBottomNav = () => {
         >
           <Home className="w-5 h-5" />
           <span className="text-xs mt-1">Home</span>
+        </Button>
+
+        <Button
+          variant="ghost"
+          className="flex flex-col items-center p-2"
+          onClick={() => navigation.navigate("/explore")}
+        >
+          <Search className="w-5 h-5" />
+          <span className="text-xs mt-1">Explore</span>
         </Button>
 
         <Button

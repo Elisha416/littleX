@@ -6,10 +6,14 @@ export const TweetApi = {
   // Create a new tweet
   getTweets: async () => {
     const res = await private_api.post("/walker/load_feed", {});
-    const data = res.data?.reports?.[0] || [];
+    const data = res.data?.reports?.[0];
+    if (!Array.isArray(data)) {
+      console.error("Invalid feed response:", res.data);
+      throw new Error("Failed to load feed");
+    }
 
     return data.map((entry: any) => {
-      const tweet = entry?.Tweet_Info?.context;
+      const tweet = entry?.Tweet_Info;
       return {
         id: tweet?.id,
         username: tweet?.username ?? "",
@@ -31,10 +35,13 @@ export const TweetApi = {
     const res = await private_api.post("/walker/load_feed", {
       search: query,
     });
-    const data = res.data?.reports?.[0] || [];
+    const data = res.data?.reports?.[0];
+    if (!Array.isArray(data)) {
+      return [];
+    }
 
     const result = data.map((entry: any) => {
-      const tweet = entry?.Tweet_Info?.context;
+      const tweet = entry?.Tweet_Info;
       return {
         id: tweet?.id,
         username: tweet?.username ?? "",
@@ -58,22 +65,25 @@ export const TweetApi = {
     const response = await private_api.post("/walker/create_tweet", {
       content,
     });
-    const tweets = response.data?.reports || [];
-    const tweet = tweets[0]?.[0] || {};
+    const tweets = response.data?.reports;
+    if (!tweets || !tweets[0] || !tweets[0][0]) {
+      throw new Error("Failed to create tweet: Invalid response");
+    }
+    const tweet = tweets[0][0];
 
     const tweetData: TweetNode = {
       comments: [],
-      content: tweet?.context?.content || "",
-      embedding: tweet?.context?.embedding || [],
-      id: tweet?.id || "",
+      content: tweet?.content || "",
+      embedding: tweet?.embedding || [],
+      id: tweet?.id || tweet?._jac_id || "",
       likes: [],
       username: "",
-      created_at: tweet?.context?.created_at || "",
-      hashtags: tweet?.context?.hashtags || [],
-      sentiment: tweet?.context?.sentiment || "neutral",
-      sentiment_confidence: tweet?.context?.sentiment_confidence || 0,
-      emotions: tweet?.context?.emotions || [],
-      virality_score: tweet?.context?.virality_score || 0,
+      created_at: tweet?.created_at || "",
+      hashtags: tweet?.hashtags || [],
+      sentiment: tweet?.sentiment || "neutral",
+      sentiment_confidence: tweet?.sentiment_confidence || 0,
+      emotions: tweet?.emotions || [],
+      virality_score: tweet?.virality_score || 0,
     };
 
     return tweetData;
@@ -84,15 +94,18 @@ export const TweetApi = {
     const response = await private_api.post(`/walker/update_tweet/${data.id}`, {
       updated_content: data.content,
     });
-    const tweet = response.data?.reports?.[0] || {};
+    const tweet = response.data?.reports?.[0];
+    if (!tweet) {
+      throw new Error("Failed to update tweet");
+    }
     const tweetData: Pick<
       TweetNode,
       "content" | "embedding" | "id" | "created_at"
     > = {
-      content: tweet?.context?.content || "",
-      embedding: tweet?.context?.embedding || [],
-      id: tweet?.id || "",
-      created_at: tweet?.context?.created_at || "",
+      content: tweet?.content || "",
+      embedding: tweet?.embedding || [],
+      id: tweet?.id || tweet?._jac_id || "",
+      created_at: tweet?.created_at || "",
     };
     return tweetData;
   },
@@ -159,7 +172,7 @@ export const TweetApi = {
       following: data.followers,
       user: {
         id: data.user.id,
-        username: data.user.context.username,
+        username: data.user.username,
       },
     };
     return profile;
@@ -183,7 +196,7 @@ export const TweetApi = {
     const data = response.data?.reports?.[0] || [];
     const profile: User = {
       id: data.id,
-      username: data.context.username,
+      username: data.username,
     };
     return profile;
   },
@@ -193,7 +206,7 @@ export const TweetApi = {
     const data = response.data?.reports?.[0] || [];
     const profile: User = {
       id: data.id,
-      username: data.context.username,
+      username: data.username,
     };
     return profile;
   },
@@ -206,7 +219,7 @@ export const TweetApi = {
     const data = response.data?.reports?.[0] || [];
     const profile: User = {
       id: data.id,
-      username: data.context.username,
+      username: data.username,
     };
     return profile;
   },
@@ -227,7 +240,7 @@ export const TweetApi = {
 
     const comment: Comment = {
       id: data.id,
-      content: data.context.content,
+      content: data.content,
       username: username,
     };
     return { comment, tweetId };
@@ -246,7 +259,7 @@ export const TweetApi = {
 
     const comment: Comment = {
       id: data.id,
-      content: data.context.content,
+      content: data.content,
       username: username,
     };
     return { comment, tweetId };

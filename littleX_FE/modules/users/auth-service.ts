@@ -8,7 +8,7 @@ interface LoginCredentials {
   password: string;
 }
 
-interface RegisterData extends LoginCredentials {}
+interface RegisterData extends LoginCredentials { }
 
 interface AuthResponse {
   token: string;
@@ -18,14 +18,30 @@ interface AuthResponse {
 export const AuthService = {
   login: async (credentials: LoginCredentials): Promise<AuthResponse> => {
     try {
-      const response = await public_api.post("/user/login", credentials);
+      // Map email to username as expected by JacLang backend
+      const response = await public_api.post("/user/login", {
+        username: credentials.email,
+        password: credentials.password,
+      });
 
       if (response.data.token) {
         localStorageUtil.setItem(APP_KEYS.TOKEN, response.data.token);
-        localStorageUtil.setItem(APP_KEYS.USER, response.data.user);
-      }
 
-      return response.data.user;
+        // Construct user object if not present in response (JacLang direct auth)
+        const user = response.data.user || {
+          id: response.data.root_id || "",
+          email: response.data.username || "",
+          root_id: response.data.root_id || "",
+        };
+
+        localStorageUtil.setItem(APP_KEYS.USER, user);
+
+        // Return structured data that the slice expects
+        return {
+          token: response.data.token,
+          user: user
+        };
+      }
     } catch (error: any) {
       // Provide user-friendly error messages
       if (error.response?.status === 400) {
@@ -46,13 +62,30 @@ export const AuthService = {
 
   register: async (data: RegisterData): Promise<AuthResponse> => {
     try {
-      const response = await public_api.post("/user/register", data);
+      // Map email to username as expected by JacLang backend for user creation
+      const response = await public_api.post("/user/create", {
+        email: data.email,
+        username: data.email,
+        password: data.password,
+      });
 
       if (response.data.token) {
         localStorageUtil.setItem(APP_KEYS.TOKEN, response.data.token);
-      }
 
-      return response.data;
+        // Construct user object if not present in response
+        const user = response.data.user || {
+          id: response.data.root_id || "",
+          email: response.data.username || "",
+          root_id: response.data.root_id || "",
+        };
+
+        localStorageUtil.setItem(APP_KEYS.USER, user);
+
+        return {
+          token: response.data.token,
+          user: user
+        };
+      }
     } catch (error: any) {
       // Provide user-friendly error messages
       if (error.response?.status === 400) {

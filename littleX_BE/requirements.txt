@@ -1,6 +1,5 @@
 byllm
 jaclang
-jac-cloud
 # openai
 #ollama
 pillow

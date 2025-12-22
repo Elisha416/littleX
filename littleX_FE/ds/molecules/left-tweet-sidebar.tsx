@@ -26,6 +26,13 @@ import { Avatar, AvatarFallback, AvatarImage } from "../atoms/avatar";
 import { Button } from "../atoms/button";
 import useAppNavigation from "@/_core/hooks/useAppNavigation";
 import { NavMenu } from "@/_core/hooks/useDashboard";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "../atoms/dropdown-menu";
 
 interface LeftTweetSidebarProps {
   userData: {
@@ -52,13 +59,14 @@ const LeftTweetSidebar = ({
   // X-style navigation items
   const xNavItems = [
     { name: "Home", icon: Home, route: "/?tab=home" },
-    { name: "Explore", icon: Search, route: "/?tab=search" },
+    { name: "Explore", icon: Search, route: "/explore" },
     { name: "Notifications", icon: Bell, route: "/notifications" },
     { name: "Messages", icon: Mail, route: "/messages" },
     { name: "Bookmarks", icon: Bookmark, route: "/bookmarks" },
     { name: "Communities", icon: Users, route: "/communities" },
-    { name: "Profile", icon: User, route: "/?tab=profile" },
-    { name: "More", icon: MoreHorizontal, route: "/more" },
+    { name: "My Tweets", icon: User, route: "/?tab=profile" },
+    { name: "Connect", icon: Users, route: "/?tab=connect" },
+    { name: "Settings", icon: Settings, route: "/settings" },
   ];
 
   return (
@@ -141,29 +149,45 @@ const LeftTweetSidebar = ({
 
       {/* User Profile */}
       <div className="p-3 mb-4">
-        <button
-          onClick={() => handleNavigation("/?tab=profile")}
-          className="w-full flex items-center gap-3 p-3 rounded-full hover:bg-accent transition-colors"
-        >
-          <Avatar className="w-10 h-10">
-            <AvatarImage
-              src={`https://i.pravatar.cc/150?u=${userData?.username}`}
-              alt="User Avatar"
-            />
-            <AvatarFallback>{userData?.username.slice(0, 1)}</AvatarFallback>
-          </Avatar>
-          <div className="hidden xl:flex flex-1 items-center justify-between">
-            <div className="flex flex-col items-start">
-              <p className="text-sm font-bold leading-tight">
-                {userData?.username}
-              </p>
-              <p className="text-sm text-muted-foreground leading-tight">
-                @{userData?.username.toLowerCase()}
-              </p>
-            </div>
-            <MoreHorizontal className="w-5 h-5" />
-          </div>
-        </button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button className="w-full flex items-center gap-3 p-3 rounded-full hover:bg-accent transition-colors">
+              <Avatar className="w-10 h-10">
+                <AvatarImage
+                  src={`https://i.pravatar.cc/150?u=${userData?.username}`}
+                  alt="User Avatar"
+                />
+                <AvatarFallback>{userData?.username.slice(0, 1)}</AvatarFallback>
+              </Avatar>
+              <div className="hidden xl:flex flex-1 items-center justify-between">
+                <div className="flex flex-col items-start">
+                  <p className="text-sm font-bold leading-tight">
+                    {userData?.username}
+                  </p>
+                  <p className="text-sm text-muted-foreground leading-tight">
+                    @{userData?.username.toLowerCase()}
+                  </p>
+                </div>
+                <MoreHorizontal className="w-5 h-5" />
+              </div>
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-56">
+            <DropdownMenuItem onClick={() => handleNavigation("/?tab=profile")}>
+              <User className="w-4 h-4 mr-2" />
+              View Profile
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => handleNavigation("/settings")}>
+              <Settings className="w-4 h-4 mr-2" />
+              Settings
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={logout} className="text-red-600 focus:text-red-600">
+              <LogOutIcon className="w-4 h-4 mr-2" />
+              Log out
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
     </div>
   );

@@ -6,6 +6,10 @@ import { Providers } from "./providers";
 import "./globals.css";
 import { Toaster } from "@/ds/atoms/toaster";
 const inter = Inter({ subsets: ["latin"] });
+export const metadata: Metadata = {
+  title: "Little X",
+  description: "Welcome to Little X",
+};
 
 export default function RootLayout({
   children,

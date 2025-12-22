@@ -1,1 +1,12 @@
 .jac_mypy_cache/
+.env
+.vscode/
+__pycache__/
+*.jir
+node_modules/
+.next/
+dist/
+build/
+*.pyc
+*.pyo
+.DS_Store

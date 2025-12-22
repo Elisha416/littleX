@@ -107,7 +107,7 @@ export function useAuth() {
     change_password,
     forgot_password,
     reset_password,
-    isAuthenticated: !!user,
+    isAuthenticated: !!user?.id,
     initialCheckComplete: initialCheckComplete,
   };
 }

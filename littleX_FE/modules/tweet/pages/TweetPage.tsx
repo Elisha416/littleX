@@ -32,6 +32,8 @@ const TweetPage = () => {
     feeds,
     searchResult,
     userTweets,
+    isAuthenticated,
+    initialCheckComplete,
   } = useDashboard();
 
   // Listen for search events from trending topics
@@ -47,21 +49,18 @@ const TweetPage = () => {
       window.removeEventListener('search-topic', handleSearchTopic as EventListener);
     };
   }, [handleSearch]);
-  // If profile not set up, show dialog
-  if (profile?.user?.username === "") {
-    return (
-      <ProtectedRoute>
-        <CheckProfile open={true} isLoading={isLoading} />
-      </ProtectedRoute>
-    );
-  }
-
   return (
     <ProtectedRoute>
+      {initialCheckComplete &&
+        isAuthenticated &&
+        profile?.user?.id !== "" &&
+        profile?.user?.username === "" && (
+          <CheckProfile open={true} isLoading={isLoading} />
+        )}
       <ResponsiveDashboardTemplate
         // Mobile components
         mobileNavBar={
-          <MobileNavBar userData={userData} onSearchSubmit={handleSearch} />
+          <MobileNavBar userData={userData} onSearchSubmit={handleSearch} logout={logout} />
         }
         mobileBottomNav={<MobileBottomNav />}
         mobileRightSidebar={
@@ -88,6 +87,7 @@ const TweetPage = () => {
             userTweets={userTweets}
             searchResult={searchResult}
             profile={profile.user}
+            suggestions={suggestions}
             isLoading={isLoading}
           />
         }

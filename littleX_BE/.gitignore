@@ -1,2 +1,14 @@
 __jac_gen__/
 mydatabase
+.env
+*.session
+*.session.*
+__pycache__/
+*.pyc
+*.pyo
+*.jir
+debug_*.py
+test_*.py
+verify_*.py
+*.log
+*.tmp

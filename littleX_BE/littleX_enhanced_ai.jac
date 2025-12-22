@@ -162,17 +162,17 @@ walker visit_profile {
     obj __specs__ {
         static has auth: bool = False;
     }
-    has user_email: str = "";  # User email for profile isolation
     can visit_profile with `root entry;
 }
 
-walker update_profile(visit_profile) {
+walker update_profile {
     obj __specs__ {
         static has auth: bool = False;
     }
-    has new_username: str;
+    has new_username: str = "";
     has new_bio: str = "";
     has new_interests: list = [];
+    can update with `root entry;
 }
 
 walker get_profile(visit_profile) {
@@ -678,29 +678,20 @@ impl Comment.delete {
 }
 
 impl visit_profile.visit_profile {
-    # Use email-based profile lookup if provided
-    if self.user_email {
-        # Find profile by email
-        all_profiles = [-->(`?Profile)];
-        for profile in all_profiles {
-            if profile.email == self.user_email {
-                visit profile;
-                return;
-            }
-        }
-        
-        # Create new profile for this email
+    # Visit first profile or create new one for this user's root
+    visit [-->(`?Profile)] else {
         new_profile = here ++> Profile();
-        new_profile[0].email = self.user_email;
         grant(new_profile[0], level=ConnectPerm);
         visit new_profile;
-    } else {
-        # Fallback: visit first profile or create new one
-        visit [-->(`?Profile)] else {
-            new_profile = here ++> Profile();
-            grant(new_profile[0], level=ConnectPerm);
-            visit new_profile;
-        }
+    }
+}
+
+impl update_profile.update {
+    # Visit the user's profile and update it
+    visit [-->(`?Profile)] else {
+        new_profile = here ++> Profile();
+        grant(new_profile[0], level=ConnectPerm);
+        visit new_profile;
     }
 }
 
@@ -719,44 +710,52 @@ impl load_user_profiles.report_profiles {
 }
 
 impl create_tweet.tweet {
-    embedding = vectorizer.fit_transform([self.content]).toarray().tolist();
-    
-    # AI-powered enhancements
-    ai_hashtags = get_hashtags_ai(self.content);
-    sentiment_data = get_sentiment_ai(self.content);
-    
-    tweet_node = here +>:Post():+> Tweet(
-        content=self.content,
-        embedding=embedding,
-        hashtags=ai_hashtags,
-        sentiment=sentiment_data.get("sentiment", "neutral"),
-        sentiment_confidence=sentiment_data.get("confidence", 0.0),
-        emotions=sentiment_data.get("emotions", [])
-    );
-    grant(tweet_node[0], level=ConnectPerm);
-    
-    # Link to topics
-    for tag in ai_hashtags {
-        all_topics = [root-->(`?Topic)];
-        found = False;
-        for topic in all_topics {
-            if topic.name == tag {
-                tweet_node[0] +>:RelatedTo():+> topic;
-                topic.tweet_count += 1;
-                topic.trending_score += 1.0;
-                found = True;
-                break;
+    if not self.content {
+        report {"error": "Content cannot be empty"};
+        disengage;
+    } elif len(self.content) > 280 {
+        report {"error": "Content exceeds 280 characters"};
+        disengage;
+    } else {
+        embedding = vectorizer.fit_transform([self.content]).toarray().tolist();
+        
+        # AI-powered enhancements
+        ai_hashtags = get_hashtags_ai(self.content);
+        sentiment_data = get_sentiment_ai(self.content);
+        
+        tweet_node = here +>:Post():+> Tweet(
+            content=self.content,
+            embedding=embedding,
+            hashtags=ai_hashtags,
+            sentiment=sentiment_data.get("sentiment", "neutral"),
+            sentiment_confidence=sentiment_data.get("confidence", 0.0),
+            emotions=sentiment_data.get("emotions", [])
+        );
+        grant(tweet_node[0], level=ConnectPerm);
+        
+        # Link to topics
+        for tag in ai_hashtags {
+            all_topics = [root-->(`?Topic)];
+            found = False;
+            for topic in all_topics {
+                if topic.name == tag {
+                    tweet_node[0] +>:RelatedTo():+> topic;
+                    topic.tweet_count += 1;
+                    topic.trending_score += 1.0;
+                    found = True;
+                    break;
+                }
+            }
+            
+            if not found {
+                new_topic = root ++> Topic(name=tag, tweet_count=1, trending_score=1.0);
+                grant(new_topic[0], level=ReadPerm);
+                tweet_node[0] +>:RelatedTo():+> new_topic[0];
             }
         }
         
-        if not found {
-            new_topic = root ++> Topic(name=tag, tweet_count=1, trending_score=1.0);
-            grant(new_topic[0], level=ReadPerm);
-            tweet_node[0] +>:RelatedTo():+> new_topic[0];
-        }
+        report tweet_node;
     }
-    
-    report tweet_node;
 }
 
 impl load_feed.load {

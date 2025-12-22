@@ -14,7 +14,7 @@ import { useMemo } from "react";
 
 export type NavMenu = {
   id: number;
-  name: "Home" | "My Tweets" | "Settings"; // Limited to known menu items
+  name: "Home" | "My Tweets" | "Settings" | "Connect"; // Limited to known menu items
 
   route: string; // Changed from 'param' to 'route' for clarity
   count?: number; // Made optional since not all menu items need counts
@@ -28,7 +28,7 @@ export const useDashboard = () => {
     isLoading,
     searchResult,
   } = useTweets();
-  const { data, logout } = useAuth();
+  const { data, logout, isAuthenticated, initialCheckComplete } = useAuth();
   const dispatch = useAppDispatch();
   const navigation = useAppNavigation();
   const currentTab = navigation.getQueryParams().tab || "home";
@@ -61,6 +61,13 @@ export const useDashboard = () => {
         route: "/?tab=profile",
         count: userTweets.length,
         isActive: currentTab === "profile",
+      },
+      {
+        id: 4,
+        name: "Connect",
+        route: "/?tab=connect",
+        count: suggestions.length,
+        isActive: currentTab === "connect",
       },
       {
         id: 3,
@@ -102,6 +109,8 @@ export const useDashboard = () => {
     navMenu,
     currentTab,
     searchResult,
+    isAuthenticated,
+    initialCheckComplete,
 
     // Methods
     logout,

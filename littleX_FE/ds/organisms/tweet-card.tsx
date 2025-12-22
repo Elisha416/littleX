@@ -124,7 +124,7 @@ function LikesDialog({
                     src={`https://i.pravatar.cc/150?u=${likeUsername}`}
                   />
                   <AvatarFallback className="text-xs">
-                    {likeUsername[0].toUpperCase()}
+                    {likeUsername?.[0]?.toUpperCase() || "?"}
                   </AvatarFallback>
                 </Avatar>
                 <span className="text-sm">{likeUsername}</span>
@@ -171,7 +171,7 @@ function CommentsDialog({
                       src={`https://i.pravatar.cc/150?u=${comment?.username}`}
                     />
                     <AvatarFallback className="text-xs">
-                      {comment.username[0].toUpperCase()}
+                      {comment.username?.[0]?.toUpperCase() || "?"}
                     </AvatarFallback>
                   </Avatar>
                   <div className="flex-1">
@@ -182,11 +182,11 @@ function CommentsDialog({
                         </span>
                         {comment.username.toLowerCase() ===
                           loginUsername.toLowerCase() && (
-                          <ActionDropdown
-                            onEdit={() => onEditComment(comment)}
-                            onDelete={() => onDeleteComment(comment.id)}
-                          />
-                        )}
+                            <ActionDropdown
+                              onEdit={() => onEditComment(comment)}
+                              onDelete={() => onDeleteComment(comment.id)}
+                            />
+                          )}
                       </div>
                       <p className="text-sm mt-1">{comment.content}</p>
                     </div>
@@ -226,7 +226,7 @@ function CommentsDialog({
               </Button>
             </div>
           )}
-          
+
           {/* Smart Reply Suggestions */}
           {!editingComment && (
             <SmartReplySuggestions
@@ -234,13 +234,13 @@ function CommentsDialog({
               onReplySelect={(reply) => setCommentInputValue(reply)}
             />
           )}
-          
+
           <div className="flex items-center gap-2">
             <Avatar className="size-6">
               <AvatarImage
                 src={`https://i.pravatar.cc/150?u=${loginUsername}`}
               />
-              <AvatarFallback>{loginUsername[0].toUpperCase()}</AvatarFallback>
+              <AvatarFallback>{loginUsername?.[0]?.toUpperCase() || "?"}</AvatarFallback>
             </Avatar>
             <Input
               type="text"
@@ -412,7 +412,7 @@ export function TweetCard({
           <div className="flex gap-3">
             <Avatar className="size-8">
               <AvatarImage src={`https://i.pravatar.cc/150?u=${username}`} />
-              <AvatarFallback>{username[0].toUpperCase()}</AvatarFallback>
+              <AvatarFallback>{username?.[0]?.toUpperCase() || "?"}</AvatarFallback>
             </Avatar>
             <div>
               <h3 className="font-semibold text-card-foreground">{username}</h3>
@@ -430,7 +430,7 @@ export function TweetCard({
           <p className="text-card-foreground mb-2 whitespace-pre-wrap wrap">
             {content}
           </p>
-          
+
           {/* AI-generated hashtags and sentiment */}
           <div className="flex items-center gap-3 flex-wrap">
             {hashtags && hashtags.length > 0 && (
@@ -445,7 +445,7 @@ export function TweetCard({
                 ))}
               </div>
             )}
-            
+
             {sentiment && sentiment !== "neutral" && (
               <div className="flex items-center gap-2">
                 <span
@@ -463,7 +463,7 @@ export function TweetCard({
                     </span>
                   )}
                 </span>
-                
+
                 {emotions && emotions.length > 0 && (
                   <span className="text-xs text-muted-foreground">
                     {emotions.slice(0, 2).join(", ")}
@@ -471,7 +471,7 @@ export function TweetCard({
                 )}
               </div>
             )}
-            
+
             {virality_score > 0.7 && (
               <span className="text-xs px-2 py-0.5 rounded-full bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400">
                 🔥 Trending
@@ -494,9 +494,8 @@ export function TweetCard({
                 />
                 <button
                   onClick={() => setIsLikesDialogOpen(true)}
-                  className={`hover:text-foreground text-nowrap ${
-                    liked ? "text-foreground" : "text-muted-foreground"
-                  }`}
+                  className={`hover:text-foreground text-nowrap ${liked ? "text-foreground" : "text-muted-foreground"
+                    }`}
                 >
                   {likes.length} Likes
                 </button>
@@ -530,7 +529,7 @@ export function TweetCard({
               <AvatarImage
                 src={`https://i.pravatar.cc/150?u=${loginUsername}`}
               />
-              <AvatarFallback>{loginUsername[0].toUpperCase()}</AvatarFallback>
+              <AvatarFallback>{loginUsername?.[0]?.toUpperCase() || "?"}</AvatarFallback>
             </Avatar>
             <Input
               type="text"

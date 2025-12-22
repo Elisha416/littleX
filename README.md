@@ -59,19 +59,19 @@ python -m venv jac-env
 source jac-env/bin/activate  # On Windows: jac-env\Scripts\activate
 
 # Install dependencies
-pip install -r requirements.enhanced.txt
+pip install -r requirements.txt
 
 # Set up environment variables
 cp .env.example .env
-# Edit .env and add your GEMINI_API_KEY
+# Edit .env and add your GOOGLE_API_KEY
 ```
 
 ### 3. Frontend Setup
 ```bash
 cd littleX_FE
 
-# Install dependencies
-npm install
+# Install dependencies (use --legacy-peer-deps to resolve conflicts)
+npm install --legacy-peer-deps
 
 # Set up environment variables
 cp .env.example .env.local
@@ -101,16 +101,19 @@ Frontend runs on: http://localhost:3000
 
 ### Backend (.env)
 ```env
-GEMINI_API_KEY=your_gemini_api_key_here
-LLM_MODEL=gemini-2.5-flash
-LLM_TEMPERATURE=0.7
-MAX_TOKENS=500
+GOOGLE_API_KEY=your_google_gemini_api_key_here
+TOKEN_SECRET=your-secret-key-change-this-in-production
 ```
+
+**⚠️ Security Note:** Never commit your actual API keys to version control. Use the `.env.example` file as a template and create your own `.env` file with real values.
 
 ### Frontend (.env.local)
 ```env
+NEXT_PUBLIC_API_URL=http://localhost:8000
 NEXT_PUBLIC_JAC_BACKEND_URL=http://localhost:8000
 ```
+
+**⚠️ Security Note:** Copy `.env.example` to `.env.local` and modify as needed for your environment.
 
 ---
 
@@ -120,10 +123,9 @@ NEXT_PUBLIC_JAC_BACKEND_URL=http://localhost:8000
 littleX/
 ├── littleX_BE/                    # Backend (Jac)
 │   ├── littleX_enhanced_ai.jac    # Main backend with AI features
-│   ├── littleX.jac                # Core backend logic
-│   ├── littleX.impl.jac           # Implementation details
 │   ├── ai_helpers.py              # AI/Gemini integration
-│   └── requirements.enhanced.txt  # Python dependencies
+│   ├── seed_data.py               # Database seeding script
+│   └── requirements.txt           # Python dependencies
 │
 ├── littleX_FE/                    # Frontend (Next.js)
 │   ├── app/                       # Pages and API routes
@@ -134,15 +136,8 @@ littleX/
 │   │   ├── notifications/         # Notifications page
 │   │   └── trending/              # Trending page
 │   ├── ds/                        # Design system components
-│   │   ├── atoms/                 # Basic UI elements
-│   │   ├── molecules/             # Composed components
-│   │   └── organisms/             # Complex components
 │   ├── modules/                   # Feature modules
 │   └── store/                     # Redux state management
-│
-├── Documentation/                 # Additional docs
-├── ARCHITECTURE.md                # System architecture
-├── QUICKSTART.md                  # Quick setup guide
 └── README.md                      # This file
 ```
 

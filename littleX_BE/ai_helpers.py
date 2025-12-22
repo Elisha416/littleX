@@ -4,6 +4,7 @@ Uses Google Gemini API for advanced AI features
 """
 import os
 import json
+import random
 from typing import List, Dict, Any
 from pathlib import Path
 
@@ -80,13 +81,27 @@ Return only the 3 post ideas."""
         print(f"⚠️ Gemini not available, using fallback")
     
     # Fallback: template-based suggestions
+    # Fallback: template-based suggestions
+    interest = user_interests[0] if user_interests else 'general topics'
+    interest2 = user_interests[1] if len(user_interests) > 1 else 'tech'
+    
     templates = [
-        f"What's your take on {user_interests[0] if user_interests else 'today'}?",
-        f"Just discovered something cool about {user_interests[0] if user_interests else 'tech'}!",
-        f"Anyone else passionate about {user_interests[0] if user_interests else 'learning'}?"
+        f"What's your take on {interest}?",
+        f"Just discovered something cool about {interest}!",
+        f"Anyone else passionate about {interest}?",
+        f"5 tips for mastering {interest} - go!",
+        f"Why I love {interest2} so much...",
+        f"The future of {interest} is here.",
+        f"Unpopular opinion about {interest2}: ...",
+        f"Best resources for learning {interest}?",
+        f"My daily routine with {interest}.",
+        f"Thinking about how {interest2} changed everything."
     ]
-    print(f"🤖 Returning fallback templates: {templates}")
-    return templates
+    
+    # Select 3 random unique suggestions
+    selected = random.sample(templates, min(3, len(templates)))
+    print(f"🤖 Returning randomized fallback templates: {selected}")
+    return selected
 
 
 def extract_smart_hashtags(content: str, max_tags: int = 5) -> List[str]:
@@ -250,6 +265,8 @@ Return only usernames, one per line, no explanations."""
     
     # Fallback: interest matching
     recommendations = []
+    
+    # First try to match by interests
     for user in available_users:
         user_ints = user.get('interests', [])
         common = set(user_interests) & set(user_ints)
@@ -257,7 +274,26 @@ Return only usernames, one per line, no explanations."""
             recommendations.append((user.get('username', ''), len(common)))
     
     recommendations.sort(key=lambda x: x[1], reverse=True)
-    return [u[0] for u in recommendations[:5]]
+    interest_based = [u[0] for u in recommendations[:5]]
+    
+    if interest_based:
+        return interest_based
+        
+    # If no interest matches (or if interests are empty), return random users
+    # This satisfies "at least we should see random recommendations"
+    all_usernames = [u.get('username', '') for u in available_users if u.get('username')]
+    
+    # Filter out empty usernames just in case
+    all_usernames = [u for u in all_usernames if u]
+    
+    if all_usernames:
+        # Return up to 5 random users
+        count = min(5, len(all_usernames))
+        random_users = random.sample(all_usernames, count)
+        print(f"🤖 Returning random fallback users: {random_users}")
+        return random_users
+        
+    return []
 
 
 def summarize_conversation(messages: List[Dict[str, str]]) -> str:

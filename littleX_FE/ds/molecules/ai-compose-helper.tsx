@@ -27,7 +27,7 @@ export function AIComposeHelper({ onSuggestionSelect, context = "" }: AIComposeH
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ context }),
       });
-      
+
       if (response.ok) {
         const data = await response.json();
         // Handle both array and reports format
@@ -68,7 +68,7 @@ export function AIComposeHelper({ onSuggestionSelect, context = "" }: AIComposeH
             <Lightbulb className="size-4 text-primary" />
             <h4 className="font-semibold text-sm">Content Ideas</h4>
           </div>
-          
+
           {loading ? (
             <div className="space-y-2">
               {[1, 2, 3].map((i) => (
@@ -81,6 +81,7 @@ export function AIComposeHelper({ onSuggestionSelect, context = "" }: AIComposeH
             <div className="space-y-2">
               {suggestions.map((suggestion, index) => (
                 <button
+                  type="button"
                   key={index}
                   onClick={() => {
                     onSuggestionSelect(suggestion);
@@ -91,7 +92,7 @@ export function AIComposeHelper({ onSuggestionSelect, context = "" }: AIComposeH
                   {suggestion}
                 </button>
               ))}
-              
+
               {suggestions.length === 0 && (
                 <p className="text-sm text-muted-foreground text-center py-4">
                   No suggestions available
@@ -99,7 +100,7 @@ export function AIComposeHelper({ onSuggestionSelect, context = "" }: AIComposeH
               )}
             </div>
           )}
-          
+
           <Button
             variant="outline"
             size="sm"

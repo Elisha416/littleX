@@ -22,7 +22,8 @@ export async function POST(request: NextRequest) {
     }
 
     const data = await response.json();
-    return NextResponse.json(data.reports || data);
+    // Return the first report (the list of suggestions) or the data itself
+    return NextResponse.json(data.reports?.[0] || data);
   } catch (error) {
     console.error("Error generating suggestions:", error);
     return NextResponse.json(

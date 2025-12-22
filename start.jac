@@ -1,8 +1,6 @@
 import:py os;
 import:py logging;
 import:py datetime;
-import:py from jac_cloud.core.architype { NodeAnchor }
-import:py from mtllm.llms { OpenAI }
 
 with entry {
     os.environ["OPEN_API_KEY"] = "PUT KEY HERE";
@@ -48,10 +46,9 @@ walker load_user_profiles {
     can load_profiles with `root entry {
         self.profiles: list = [];
         
-        for user in NodeAnchor.Collection.find({"name": "profile"}) {
-            user_node = user.architype;
+        for user in [root-->(`?profile)] {
             self.profiles.append(
-                {"name": user_node.username, "id": jid(user_node)}
+                {"name": user.username, "id": jid(user)}
             );
         }
         report self.profiles;

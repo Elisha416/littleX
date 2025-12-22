@@ -12,7 +12,7 @@ if ! command -v tmux &> /dev/null; then
     # Start backend
     echo "🔧 Starting Backend..."
     cd littleX_BE
-    ./start_server.sh &
+    ./start_enhanced_server.sh &
     BACKEND_PID=$!
     cd ..
     
@@ -53,7 +53,7 @@ else
     
     # Create new session with backend
     tmux new-session -d -s $SESSION -n backend
-    tmux send-keys -t $SESSION:backend "cd littleX_BE && ./start_server.sh" C-m
+    tmux send-keys -t $SESSION:backend "cd littleX_BE && ./start_enhanced_server.sh" C-m
     
     # Create new window for frontend
     tmux new-window -t $SESSION -n frontend

@@ -3,6 +3,10 @@ import { TweetNode } from "@/nodes/tweet-node";
 import { User } from "@/store/tweetSlice";
 import { TweetCard } from "../organisms/tweet-card";
 import { useSearchParams } from "next/navigation";
+import { Button } from "../atoms/button";
+import { Avatar, AvatarFallback, AvatarImage } from "../atoms/avatar";
+import { useAppDispatch } from "@/store/useStore";
+import { followRequestAction, fetchTweetsAction } from "@/modules/tweet";
 
 type MainFeedProps = {
   feeds: TweetNode[];
@@ -10,6 +14,7 @@ type MainFeedProps = {
   profile: User;
   userTweets: TweetNode[];
   searchResult: TweetNode[];
+  suggestions: User[];
 };
 
 // Main Social Media Feed Component
@@ -18,8 +23,10 @@ const MainFeed = ({
   userTweets,
   searchResult,
   profile,
+  suggestions,
   isLoading = false,
 }: MainFeedProps) => {
+  const dispatch = useAppDispatch();
   const searchParams = useSearchParams();
   const activeTab = searchParams.get("tab") || "home";
 
@@ -37,6 +44,11 @@ const MainFeed = ({
     }
   };
 
+  const handleFollow = (id: string) => {
+    dispatch(followRequestAction(id));
+    dispatch(fetchTweetsAction());
+  };
+
   const activeData = getActiveData();
 
   // Get tab title for better UX
@@ -49,6 +61,8 @@ const MainFeed = ({
         return searchResult.length > 0
           ? `Search Results (${searchResult.length})`
           : "Search Results";
+      case "connect":
+        return "Connect with People";
       case "home":
       default:
         return "Home Feed";
@@ -65,6 +79,8 @@ const MainFeed = ({
         return "You haven't posted any tweets yet. Create your first tweet!";
       case "search":
         return "No tweets found. Try searching for something else.";
+      case "connect":
+        return "No recommendations available right now. Check back later!";
       case "home":
       default:
         return "No tweets to display. Follow some users or create a tweet!";
@@ -95,10 +111,37 @@ const MainFeed = ({
         {/* Scrollable feed area */}
         <div className="flex-1 overflow-y-auto">
           <div className="p-4 space-y-6">
-            {activeData.length > 0 ? (
+            {activeTab === "connect" ? (
+              suggestions.length > 0 ? (
+                <div className="grid grid-cols-1 gap-4">
+                  {suggestions.map((user) => (
+                    <div key={user.id} className="flex items-center justify-between p-4 bg-card rounded-lg border shadow-sm">
+                      <div className="flex items-center gap-4">
+                        <Avatar className="w-12 h-12">
+                          <AvatarImage src={`https://i.pravatar.cc/150?u=${user.username}`} />
+                          <AvatarFallback>{user.username.slice(0, 1).toUpperCase()}</AvatarFallback>
+                        </Avatar>
+                        <div>
+                          <p className="font-bold text-lg">{user.username}</p>
+                          <p className="text-muted-foreground text-sm">@{user.username.toLowerCase()}</p>
+                          {/* <p className="text-xs text-muted-foreground mt-1">Suggested for you</p> */}
+                        </div>
+                      </div>
+                      <Button onClick={() => handleFollow(user.id)}>Follow</Button>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center text-muted-foreground py-12">
+                  <div className="text-4xl mb-4">👥</div>
+                  <h3 className="text-lg font-medium mb-2">No suggestions yet</h3>
+                  <p className="text-sm">{getEmptyStateMessage()}</p>
+                </div>
+              )
+            ) : activeData.length > 0 ? (
               activeData.map((tweet, index) => (
                 <TweetCard
-                  key={tweet.id + index}
+                  key={`${tweet.id}-${index}`}
                   id={tweet.id}
                   username={tweet.username}
                   content={tweet.content}
